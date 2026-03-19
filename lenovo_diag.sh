@@ -198,7 +198,9 @@ manual "Open a camera app (e.g. cheese) and confirm webcam is functional"
 # ============================================================
 section "TOUCHPAD / KEYBOARD / INPUT"
 
-if command -v xinput &>/dev/null; then
+if [ -z "$DISPLAY" ]; then
+  warn "No display server detected — skipping input device checks"
+elif command -v xinput &>/dev/null; then
   info "Detected input devices:"
   xinput list 2>/dev/null | grep -v "Virtual" | while read -r line; do
     echo "  $line"
@@ -221,13 +223,16 @@ manual "Test touchpad: tap, scroll, two-finger scroll, and click"
 # ============================================================
 section "TOUCHSCREEN"
 
-TOUCH=$(xinput list 2>/dev/null | grep -i "touch\|wacom" | grep -v "touchpad" | head -1)
-if [ -n "$TOUCH" ]; then
-  pass "Touchscreen device detected: $TOUCH"
+if [ -z "$DISPLAY" ]; then
+  warn "No display server detected — skipping touchscreen check"
 else
-  info "No touchscreen detected — may be non-touch model"
+  TOUCH=$(xinput list 2>/dev/null | grep -i "touch\|wacom" | grep -v "touchpad" | head -1)
+  if [ -n "$TOUCH" ]; then
+    pass "Touchscreen device detected: $TOUCH"
+  else
+    info "No touchscreen detected — may be non-touch model"
+  fi
 fi
-
 manual "If touch model: test all screen zones (corners, center, edges) for response"
 
 # ============================================================
